@@ -2187,6 +2187,31 @@ class FOWH31LPacket(Packet):
         return pkt
 
 
+
+class FOWS69Packet(Packet):
+     # {"time" : "2026-12-30 10:53:16", "model" : "Fineoffset-WS69", "id" : 119, "battery_ok" : 1, "temperature_C" : 5.300, "humidity" : 76, "wind_dir_deg" : 239, "wind_avg_m_s" : 1.211, "wind_max_m_s" : 3.060, "rain_mm" : 0.254, "uv" : 36, "uvi" : 0.000, "light_lux": 4782.000, "mic" : "CRC"}
+    IDENTIFIER = "Fineoffset-WS69"
+
+    @staticmethod
+    def parse_json(obj):
+        sensor_id = obj.get('id')
+        pkt = dict()
+        pkt['dateTime'] = Packet.parse_time(obj.get('time'))
+        pkt['usUnits'] = weewx.METRICWX
+        pkt['temperature'] = Packet.get_float(obj, 'temperature_C')
+        pkt['humidity'] = Packet.get_float(obj, 'humidity')
+        pkt['wind_dir'] = Packet.get_float(obj, 'wind_dir_deg')
+        pkt['wind_speed'] = Packet.get_float(obj, 'wind_avg_m_s')
+        pkt['wind_gust'] = Packet.get_float(obj, 'wind_max_m_s')
+        pkt['rain_total'] = Packet.get_float(obj, 'rain_mm')
+        pkt['uv'] = Packet.get_float(obj, 'uv')
+        pkt['uv_index'] = Packet.get_float(obj, 'uvi')
+        pkt['light'] = Packet.get_float(obj, 'light_lux')
+        pkt['battery'] = Packet.get_battery(obj)
+        pkt = Packet.add_identifiers(pkt, sensor_id, FOWS69Packet.__name__)
+        return pkt
+
+
 class FOWS80Packet(Packet):
     # This is for a Fine Offset Electronics WS80 weather station
 
